@@ -1,4 +1,4 @@
-Cara paling mudah untuk mendapatkan google analytics views adalah dengan melihat URL halaman google analytics. Bukan halaman dashbor google analytics yang alamatnya kurang lebih seperti:
+Cara paling mudah untuk mendapatkan google analytics views adalah dengan melihat URL halaman google analytics. Buka halaman dashbor google analytics yang alamatnya kurang lebih seperti:
 
 ```text
 https://analytics.google.com/analytics/web/#realtime/rt-overview/a55684976w108189277p112732752/
