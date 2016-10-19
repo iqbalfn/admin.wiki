@@ -1,0 +1,1 @@
+Engine ini sudah terintegrasi dengan google analytics. Dari menu `/admin/stat/realtime` menujukkan data yang hampir sama dengan halaman dasbor Google Analytics.
