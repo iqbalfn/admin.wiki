@@ -5,3 +5,4 @@ CI Admin adalah engine berbasis CodeIgniter. Engine ini sudah terintegrasi denga
 1. Instalasi
    1. [Persiapan Server](Persiapan-Server)
    1. [Clone Project](Clone-Project-dari-Github)
+   1. [Instalasi Database](Instalasi-Database)
