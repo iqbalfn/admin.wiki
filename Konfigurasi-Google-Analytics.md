@@ -15,4 +15,4 @@ Engine CI Admin khusus untuk module `post` sudah mendukung konten grouping di le
 
 [[images/Google-Analytics-Content-Grouping-Figure-1.png|alt=google analytics content grouping]]
 
-Agar google analytics tahu kalau salah satu post di engine CI Admin mungkin punya konten grouping, sebelumnya kita harus mengatur konten grouping di google analytics. Ikuti step pembuatan (konten grouping di google analytics)[Google-Analytics-Content-Group], begitu selesai, update nilai `google_analytics_content_group` di site parameters dengan nilai index yang digunakan pada saat pembuatan konten grouping.
+Agar google analytics tahu kalau salah satu post di engine CI Admin mungkin punya konten grouping, sebelumnya kita harus mengatur konten grouping di google analytics. Ikuti step pembuatan [konten grouping di google analytics](Google-Analytics-Content-Group), begitu selesai, update nilai `google_analytics_content_group` di site parameters dengan nilai index yang digunakan pada saat pembuatan konten grouping.
