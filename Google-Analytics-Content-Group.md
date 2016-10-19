@@ -4,7 +4,7 @@ Ikuti video di bawah untuk membuat content grouping google analytics:
 
 ## Manual Step
 
-1. Buka (google analytics)[http://analytics.google.com/]
+1. Buka [google analytics](http://analytics.google.com/)
 1. Pilih tab `Admin`
 1. Pada kolom `Account`, pilih akun dimana google analytics untuk project ini berada.
 1. Pada kolom `Property`, pilih nama property account google untuk project ini.
