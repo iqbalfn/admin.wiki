@@ -6,6 +6,6 @@ Lanjutkan konfigurasi hanya jika project ini ingin dihubungkan dengan google ana
 
 ## Parameter code_google_analytics_view
 
-Masuk ke halaman admin, dan klik `Setting > Site Params`, cari `code_google_analytics_view` dan klik `Edit` yang ada tepat di sebelah kanannya. Isikan nilainya dengan google analytics view. Untuk mendapatkan google analytics view, silahkan baca step-stepnya (disini)[Google-Analytics-View].
+Masuk ke halaman admin, dan klik `Setting > Site Params`, cari `code_google_analytics_view` dan klik `Edit` yang ada tepat di sebelah kanannya. Isikan nilainya dengan google analytics view. Untuk mendapatkan google analytics view, silahkan baca step-stepnya [disini](Google-Analytics-View).
 
 [TODO]
