@@ -10,4 +10,4 @@ Masuk ke halaman admin, dan klik `Setting > Site Params`, cari `code_google_anal
 
 ## Parameter google_analytics_statistic
 
-Buatkan service account untuk mewakili akses ke google analytics, ikuti step (disini)[Google-Analytics-Service-Account] untuk proses pembuatannya. Begitu service account dibuat, dan kita sudah mendownload access file dalam format `json`, simpan file ini di folder `protected` di root folder project. Kembali ke `Setting > Site Params` dari halaman admin project, dan ubah nilai parameter `google_analytics_statistic` menjadi nama file yang baru saja kita download.
+Buatkan service account untuk mewakili akses ke google analytics, ikuti step [disini](Google-Analytics-Service-Account) untuk proses pembuatannya. Begitu service account dibuat, dan kita sudah mendownload access file dalam format `json`, simpan file ini di folder `protected` di root folder project. Kembali ke `Setting > Site Params` dari halaman admin project, dan ubah nilai parameter `google_analytics_statistic` menjadi nama file yang baru saja kita download. Contoh nama file dan nilai parameter `google_analytics_statistic` adalah `ci-admin-9bb83354b929.json`.
