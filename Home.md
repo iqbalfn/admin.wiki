@@ -1,0 +1,6 @@
+CI Admin adalah engine berbasis CodeIgniter. Engine ini sudah terintegrasi dengan google analytics, alexa, dan similarweb. Pada satu sisi, kelengkapan engine ini mempermudah admin dalam proses administrasi konten. Disisi lain, kelengkapan fitur engine ini membuat proses instalasi sedikit rumit.
+
+## Daftar Isi
+
+1. Instalasi
+   1. [Persiapan Server](Instalasi_Persiapan_Server)
