@@ -1,5 +1,3 @@
-## Persiapan Server
-
 Agar engine CI Admin bisa berjalan dengan lancar, beberapa hal yang harus sudah ada di server adalah sebagai berikut:
 
 1. ApacheHTTPD ( dengan mod_rewrite ) / Nginx
