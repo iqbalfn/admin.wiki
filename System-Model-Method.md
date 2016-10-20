@@ -4,9 +4,9 @@ Mengingat semua model harus extends dari `MY_Model`, maka secara otomatis juga s
 1. [avg](#avgfield)
    1. [avgBy](#avgbywhere_field-value-field)
    1. [avgByCond](#avgbycondcond-field)
-1. count
-   1. countBy
-   1. countByCond
+1. [count](#count)
+   1. [countBy](#countbyfield-value)
+   1. [countByCond](#countbycondcond-field)
 1. countGrouped
    1. countGroupedBy
    1. countGroupedByCond
@@ -132,6 +132,91 @@ class Product extends MY_Contrller
         //  FROM `post_trending`
         //  WHERE `post_trending`.`category` = 8
         //    AND `post_trending`.`tag` IN(9, 10)
+    }
+}
+```
+
+## count()
+```
+RETURN
+    Integer total baris, atau false jika gagal.
+```
+
+Menghitung jumlah baris pada tabel.
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+        $result = $this->PTrending->count();
+        // SELECT COUNT(*) AS `numrows` FROM `post_trending`
+    }
+}
+```
+
+## countBy($field, $value)
+```
+PARAMETER
+    $field String Nama kolom untuk difilter.
+    $value String|Integer|Array Nilai kolom untuk pem-filter.
+RETURN
+    Integer jumlah baris, atau false jika gagal.
+```
+
+Menghitung jumlah baris dimana nilai dari kolom lain ditentukan.
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $result = $this->PTrending->countBy('category', 8);
+        // SELECT COUNT(*) AS `numrows`
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`category` = 8
+
+
+        $result = $this->PTrending->countBy('category', array(8,9));
+        // SELECT COUNT(*) AS `numrows`
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`category` IN(8, 9)
+
+    }
+}
+```
+
+## countByCond($cond, $field)
+```
+PARAMETER
+    $cond Array daftar kondisi where untuk memfilter data
+RETURN
+    Integer jumlah baris, atau false jika gagal.
+```
+Menghitung jumlah baris dengan [SQL Condition](#sql-condition).
+
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $cond = array(
+            'category' => 8,
+            'tag' => array(9,10)
+        );
+
+        $result = $this->PTrending->countByCond($cond);
+        // SELECT COUNT(*) AS `numrows`
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`category` = 8
+        //    AND `post_trending`.`tag` IN(9, 10)
+
     }
 }
 ```
