@@ -1,4 +1,4 @@
-Model, adalah satu-satunya yang diperbolehkan berhubungan langsung dengan database. Sangat dilarang menggunkan direct query selain di Model. Akan lebih baik lagi jika tidak menggunakan SQL Query langsung, sangat disarankan menggunakan [Query Builder](http://www.codeigniter.com/user_guide/database/query_builder.html) milik CodeIgniter.
+Model, adalah satu-satunya yang diperbolehkan berhubungan langsung dengan database. Sangat dilarang menggunkan direct query selain di Model. Akan lebih baik lagi jika tidak menggunakan SQL Query langsung bahkan di model, sangat disarankan menggunakan [Query Builder](http://www.codeigniter.com/user_guide/database/query_builder.html) milik CodeIgniter selama metode ini cukup.
 
 ## Struktur Model Umum
 Semua model dalam engine CI Admin harus `extends` dari `MY_Model`. Di bawah ini adalah struktur umum model:
