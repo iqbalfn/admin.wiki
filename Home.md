@@ -11,7 +11,10 @@ CI Admin adalah engine berbasis CodeIgniter. Engine ini sudah terintegrasi denga
    1. [Konfigurasi Cron](Konfigurasi-Cron)
 1. System
    1. [Model](System-Model)
-      1. [Table](System-Tabel)
+      1. [Tabel](System-Tabel)
+      1. [Method](System-Model-Method) --
+1. Library
+   1. [ObjectFormatter](Library-ObjectFormatter) --
 1. Lampiran
    1. [Google Analytics View](Google-Analytics-View)
    1. [Google Analytics Service Account](Google-Analytics-Service-Account)
