@@ -29,6 +29,7 @@ class Banner_model extends MY_Model
     }
 }
 ```
+Model bisa di generasi dengan [alat ini](http://iqbalfn.com/phun/2016/10/19/ci-admin-model-generator.html) jika model yang dibuat memiliki bentuk standar seperti di atas.
 
 ## Ketentuan Model
 
