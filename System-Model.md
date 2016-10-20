@@ -48,6 +48,10 @@ Setiap model harus mengikuti spesifikasi di bawah, kesalahan dalam satu step mun
 
 Di bawah ini adalah contoh penamaan model berdasarkan table yang dia wakili:
 
-1. `user` => `User_model`.
-1. `user_session` => `Usersession_model`.
-1. `post_category_chain` => `Postcategorychain_model`.
+```
+table               | model                   | file
+--------------------+-------------------------+-----------------------------
+user                | User_model              | User_model.php
+user_session        | Usersession_model       | Usersession_model.php
+post_category_chain | Postcategorychain_model | Postcategorychain_model.php
+```
