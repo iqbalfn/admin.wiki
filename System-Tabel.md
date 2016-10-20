@@ -31,6 +31,15 @@ Beberapa ketentuan pembuatan tabel adalah sebagai berikut:
    1. Kolomg yang berisi ID tabel `user` dimana kolom tabel `user`.`id` adalah `BIGINT`, maka kolom ini juga harus `BIGINT`.
 1. Semua kolom yang harus berisi nilai juga harus memiliki property `NOT NULL`.
 1. Jika dalam satu tabel itu hanya boleh satu data yang sama, maka kolom tersebut harus memiliki property `UNIQUE`.
+1. Selalu pertimbangkan penggunaan type kolom. Sangat dilarang menggunakan data type `BLOB`. Type kolom yang umum digunakan adalah:
+   1. TINYINT, untuk kolom yang menyimpan angka dari -128 s/d -127. Juga digunakan untuk menyimpan data enum, contohnya `user`.`status`, `user_activity`.`type`.
+   1. SMALLINT, untuk kolom yang menyimpan angka dari -32.768 s/d 32.767. Juga digunakan untuk tabel yang menyimpan data tahun.
+   1. INTEGER, untuk kolom yang menyimpan angka dari -2.147.483.648 s/d 2.147.483.647
+   1. BIGINT, untuk kolom yang menyimpan angka dari -9.223.372.036.854.775.808 s/d 9.223.372.036.854.775.807. Kolom ini juga digunakan untuk data yang aktif seperti `user_log`.`id`, `user_activity`.`id`. Atau data yang aktif bertambah tapi jarang sekali dihapus seperti `movie`.`id`, `news`.`id`.
+   1. DATE, untuk kolom yang menyimpan hanya tanggal saya `YYYY-MM-DD`.
+   1. DATETIME, untuk kolom yang menyimpan tanggal dengan jam `YYYY-MM-DD HH:II:SS`.
+   1. VARCHAR(x), untuk menyimpan data teks yang jumlahnya bisa di prediksi, contohnya `password`, `image_url`.
+   1. TEXT, untuk kolom yang menyimpan data teks yang jumlah nya susah di prediksi, seperti `post`.`content`, `description`.
 
 Contoh SQL untuk membuat tabel:
 
@@ -49,8 +58,9 @@ CREATE TABLE `movie` (
     `id` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     `user` BIGINT NOT NULL,
         -- Menyimpan ID user yang membuat data movie.
-        -- `user` karena kolom ini menyimpan ID tabel `user`. Nama kolom bukan `user_id`, `uid`.
-        -- BIGINT karena kolom `id` di table `user` adalah BIGINT
+        -- `user` karena kolom ini menyimpan ID tabel `user`.
+        -- Nama kolom bukan `user_id`, `uid`.
+        -- BIGINT karena kolom `id` di table `user` adalah BIGINT.
     `name` VARCHAR(100),
     `movie_series` BIGINT,
         -- `movie_series` karena menyimpan data id tabel `movie_series`.
