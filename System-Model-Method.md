@@ -10,8 +10,8 @@ Mengingat semua model harus extends dari `MY_Model`, maka secara otomatis juga s
 1. [countGrouped](#countgroupedfield)
    1. [countGroupedBy](#countgroupedbywhere_field-field-value)
    1. [countGroupedByCond](#countgroupedbycondcond-field)
-1. create
-1. create_batch
+1. [create](#createrow)
+1. [create_batch](#create_batchrow)
 1. dec
    1. decBy
    1. decByCond
@@ -309,6 +309,78 @@ class Product extends MY_Contrller
         //    AND `post_trending`.`tag` IN(9, 10)
         //  GROUP BY `post`
 
+    }
+}
+```
+
+## create($row)
+```
+PARAMETER
+    $row Array|Object data baris baru yang ingin ditambah
+RETURN
+    Integer baris baru ID jika berhasil, false jika gagal
+```
+Menambahkan satu data ke tabel.
+
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+        
+        $row = array(
+            'post' => 1,
+            'category' => 2,
+            'tag' => 6,
+            'view' => 12000
+        );
+
+        $row_id = $this->PTrending->create($row);
+        // INSERT INTO `post_trending` (`post`, `category`, `tag`, `view`)
+        //  VALUES (1, 2, 6, 12000)
+    }
+}
+```
+
+## create_batch($row)
+```
+PARAMETER
+    $rows Array|Object data baris baru yang ingin ditambah
+RETURN
+    Boolean true jika berhasil, false jika gagal
+```
+Menambahkan beberapa data baru ke tabel.
+
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+        
+        $rows = array(
+            array(
+                'post' => 1,
+                'category' => 2,
+                'tag' => 6,
+                'view' => 12000
+            ),
+            array(
+                'post' => 2,
+                'category' => 2,
+                'tag' => 6,
+                'view' => 12000
+            )
+        );
+
+        $row_id = $this->PTrending->create_batch($rows);
+        // INSERT INTO `post_trending` (`category`, `post`, `tag`, `view`)
+        //  VALUES 
+        //      (2,1,6,12000),
+        //      (2,2,6,12000)
     }
 }
 ```
