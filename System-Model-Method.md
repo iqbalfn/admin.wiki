@@ -18,9 +18,9 @@ Mengingat semua model harus extends dari `MY_Model`, maka secara otomatis juga s
 1. get
    1. getBy
    1. getByCond
-1. inc
-   1. incBy
-   1. incByCond
+1. [inc](#incid-field-total1-update_fieldfalse)
+   1. [incBy](#incbywhere_field-value-field-total1-update_fieldfalse)
+   1. [incByCond](#incbycondcond-field-total1-update_fieldfalse)
 1. max
    1. maxBy
    1. maxByCond
@@ -471,6 +471,99 @@ class Product extends MY_Contrller
 
         $result = $this->PTrending->decByCond($cond, 'view');
         // UPDATE `post_trending` SET view = view-1
+        //  WHERE `post_trending`.`category` = 8
+        //    AND `post_trending`.`tag` IN(9, 10)
+
+    }
+}
+```
+
+## inc($id, $field, $total=1, $update_field=false)
+```
+PARAMETER
+    $id Integer id baris yang ingin di update 
+    $field String name kolom yang akan ditambah
+    $total Integer total angka ditambah
+    $update_field Boolean ubah juga kolom `updated`.
+RETURN
+    Boolean true jika berhasil, false jika gagal
+```
+
+Menambah nilai suatu kolom tabel berdasarkan id.
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+        $result = $this->PTrending->inc(1, 'view');
+        // UPDATE `post_trending` SET view = view+1
+        //  WHERE `post_trending`.`id` = 1
+    }
+}
+```
+
+## incBy($where_field, $value, $field, $total=1, $update_field=false)
+```
+PARAMETER
+    $where_field String name kolom untuk difilter.
+    $value String|Integer|Array Nilai kolom untuk pem-filter.
+    $field String name kolom yang akan ditambah
+    $total Integer total angka ditambah
+    $update_field Boolean ubah juga kolom `updated`.
+RETURN
+    Boolean true jika berhasil, false jika gagal
+```
+
+Menambah nilai suatu kolom tabel dimana nilai kolom lain ditentukan.
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $result = $this->PTrending->incBy('tag', 8, 'view', 2);
+        // UPDATE `post_trending` SET view = view+2
+        //  WHERE `post_trending`.`tag` = 8
+
+        $result = $this->PTrending->incBy('tag', array(8,9), 'view', 3, true);
+        // UPDATE `post_trending` SET view = view+3, `updated` = '2016-10-21 10:21:28'
+        //  WHERE `post_trending`.`tag` IN(8, 9)
+    }
+}
+```
+
+## incByCond($cond, $field, $total=1, $update_field=false)
+```
+PARAMETER
+    $cond Array daftar kondisi where untuk memfilter data
+    $field String name kolom yang akan ditambah
+    $total Integer total angka ditambah
+    $update_field Boolean ubah juga kolom `updated`.
+RETURN
+    Boolean true jika berhasil, false jika gagal
+```
+
+Menambah nilai suatu kolom dengan [SQL Condition](#sql-condition).
+
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $cond = array(
+            'category' => 8,
+            'tag' => array(9,10)
+        );
+
+        $result = $this->PTrending->incByCond($cond, 'view');
+        // UPDATE `post_trending` SET view = view+1
         //  WHERE `post_trending`.`category` = 8
         //    AND `post_trending`.`tag` IN(9, 10)
 
