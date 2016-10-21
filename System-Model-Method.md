@@ -15,7 +15,7 @@ Mengingat semua model harus extends dari `MY_Model`, maka secara otomatis juga s
 1. [dec](#decid-field-total1-update_fieldfalse)
    1. [decBy](#decbywhere_field-value-field-total1-update_fieldfalse)
    1. [decByCond](#decbycondcond-field-total1-update_fieldfalse)
-1. [get](#getbycondcond-total1-page1-orderiddesc)
+1. [get](#getid-total1-page1-orderiddesc)
    1. [getBy](#getbyfield-value-total1-page1-orderiddesc)
    1. [getByCond](#getbycondcond-total1-page1-orderiddesc)
 1. [inc](#incid-field-total1-update_fieldfalse)
