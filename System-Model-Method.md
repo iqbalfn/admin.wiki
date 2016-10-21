@@ -12,9 +12,9 @@ Mengingat semua model harus extends dari `MY_Model`, maka secara otomatis juga s
    1. [countGroupedByCond](#countgroupedbycondcond-field)
 1. [create](#createrow)
 1. [create_batch](#create_batchrow)
-1. dec
-   1. decBy
-   1. decByCond
+1. [dec](#decid-field-total1-update_fieldfalse)
+   1. [decBy](#decbywhere_field-value-field-total1-update_fieldfalse)
+   1. [decByCond](#decbycondcond-field-total1-update_fieldfalse)
 1. get
    1. getBy
    1. getByCond
@@ -381,6 +381,99 @@ class Product extends MY_Contrller
         //  VALUES 
         //      (2,1,6,12000),
         //      (2,2,6,12000)
+    }
+}
+```
+
+## dec($id, $field, $total=1, $update_field=false)
+```
+PARAMETER
+    $id Integer id baris yang ingin di update 
+    $field String name kolom yang akan dikurangi
+    $total Integer total angka dikurangi
+    $update_field Boolean ubah juga kolom `updated`.
+RETURN
+    Boolean true jika berhasil, false jika gagal
+```
+
+Mengurangi nilai suatu kolom tabel berdasarkan id.
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+        $result = $this->PTrending->dec(1, 'view');
+        // UPDATE `post_trending` SET view = view-1
+        //  WHERE `post_trending`.`id` = 1
+    }
+}
+```
+
+## decBy($where_field, $value, $field, $total=1, $update_field=false)
+```
+PARAMETER
+    $where_field String name kolom untuk difilter.
+    $value String|Integer|Array Nilai kolom untuk pem-filter.
+    $field String name kolom yang akan dikurangi
+    $total Integer total angka dikurangi
+    $update_field Boolean ubah juga kolom `updated`.
+RETURN
+    Boolean true jika berhasil, false jika gagal
+```
+
+Mengurangi nilai suatu kolom tabel dimana nilai kolom lain ditentukan.
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $result = $this->PTrending->decBy('tag', 8, 'view', 2);
+        // UPDATE `post_trending` SET view = view-2
+        //  WHERE `post_trending`.`tag` = 8
+
+        $result = $this->PTrending->decBy('tag', array(8,9), 'view', 3, true);
+        // UPDATE `post_trending` SET view = view-3, `updated` = '2016-10-21 10:21:28'
+        //  WHERE `post_trending`.`tag` IN(8, 9)
+    }
+}
+```
+
+## decByCond($cond, $field, $total=1, $update_field=false)
+```
+PARAMETER
+    $cond Array daftar kondisi where untuk memfilter data
+    $field String name kolom yang akan dikurangi
+    $total Integer total angka dikurangi
+    $update_field Boolean ubah juga kolom `updated`.
+RETURN
+    Boolean true jika berhasil, false jika gagal
+```
+
+Mengurangi nilai suatu kolom dengan [SQL Condition](#sql-condition).
+
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $cond = array(
+            'category' => 8,
+            'tag' => array(9,10)
+        );
+
+        $result = $this->PTrending->decByCond($cond, 'view');
+        // UPDATE `post_trending` SET view = view-1
+        //  WHERE `post_trending`.`category` = 8
+        //    AND `post_trending`.`tag` IN(9, 10)
+
     }
 }
 ```
