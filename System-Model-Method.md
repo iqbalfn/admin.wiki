@@ -7,9 +7,9 @@ Mengingat semua model harus extends dari `MY_Model`, maka secara otomatis juga s
 1. [count](#count)
    1. [countBy](#countbyfield-value)
    1. [countByCond](#countbycondcond-field)
-1. countGrouped
-   1. countGroupedBy
-   1. countGroupedByCond
+1. [countGrouped](#countgroupedfield)
+   1. [countGroupedBy](#countgroupedbywhere_field-field-value)
+   1. [countGroupedByCond](#countgroupedbycondcond-field)
 1. create
 1. create_batch
 1. dec
@@ -216,6 +216,98 @@ class Product extends MY_Contrller
         //  FROM `post_trending`
         //  WHERE `post_trending`.`category` = 8
         //    AND `post_trending`.`tag` IN(9, 10)
+
+    }
+}
+```
+
+## countGrouped($field)
+```
+PARAMETER
+    $field String kolom yang dijadikan key untuk grouping
+RETURN
+    Integer total baris per grup kolom, atau false jika gagal.
+```
+
+Menghitung jumlah baris per grup kolom pada tabel.
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+        $result = $this->PTrending->countGrouped('category');
+        // SELECT `category`, COUNT(*) AS total 
+        //  FROM `post_trending` 
+        //  GROUP BY `category`
+    }
+}
+```
+
+## countGroupedBy($where_field, $field, $value)
+```
+PARAMETER
+    $where_field String name kolom untuk difilter.
+    $value String|Integer|Array Nilai kolom untuk pem-filter.
+    $field String kolom yang dijadikan key untuk grouping
+RETURN
+    Integer total baris per grup kolom, atau false jika gagal.
+```
+
+Menghitung jumlah baris per grup kolom dimana nilai dari kolom lain ditentukan.
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $result = $this->PTrending->countGroupedBy('tag', 8, 'category');
+        // SELECT `category`, COUNT(*) AS total
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`category` = 8
+        //  GROUP BY `category`
+
+        $result = $this->PTrending->countGroupedBy('tag', array(8,9), 'category');
+        // SELECT `category`, COUNT(*) AS total
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`category` IN(8, 9)
+        //  GROUP BY `category`
+    }
+}
+```
+
+## countGroupedByCond($cond, $field)
+```
+PARAMETER
+    $cond Array daftar kondisi where untuk memfilter data
+    $field String kolom yang dijadikan key untuk grouping
+RETURN
+    Integer total baris per grup kolom, atau false jika gagal.
+```
+Menghitung jumlah baris per grup kolom dengan [SQL Condition](#sql-condition).
+
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $cond = array(
+            'category' => 8,
+            'tag' => array(9,10)
+        );
+
+        $result = $this->PTrending->countGroupedByCond($cond, 'post');
+        // SELECT `post`, COUNT(*) AS total
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`category` = 8
+        //    AND `post_trending`.`tag` IN(9, 10)
+        //  GROUP BY `post`
 
     }
 }
