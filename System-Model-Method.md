@@ -15,9 +15,9 @@ Mengingat semua model harus extends dari `MY_Model`, maka secara otomatis juga s
 1. [dec](#decid-field-total1-update_fieldfalse)
    1. [decBy](#decbywhere_field-value-field-total1-update_fieldfalse)
    1. [decByCond](#decbycondcond-field-total1-update_fieldfalse)
-1. get
-   1. getBy
-   1. getByCond
+1. [get](#getbycondcond-total1-page1-orderiddesc)
+   1. [getBy](#getbyfield-value-total1-page1-orderiddesc)
+   1. [getByCond](#getbycondcond-total1-page1-orderiddesc)
 1. [inc](#incid-field-total1-update_fieldfalse)
    1. [incBy](#incbywhere_field-value-field-total1-update_fieldfalse)
    1. [incByCond](#incbycondcond-field-total1-update_fieldfalse)
@@ -474,6 +474,198 @@ class Product extends MY_Contrller
         //  WHERE `post_trending`.`category` = 8
         //    AND `post_trending`.`tag` IN(9, 10)
 
+    }
+}
+```
+
+## get($id, $total=1, $page=1, $order=['id'=>'DESC'])
+```
+PARAMETER
+    $id Integer|Array id baris
+    $total Integer Total baris yang ingin di ambil
+        true untuk mengambil semua baris
+        false jika hanya ingin mengambil satu baris
+    $page Integer Halaman untuk pagination, false atau 1 untuk halaman 1.
+    $order Array kondisi pengurutan baris
+RETURN
+    Object jika total adalah false atau 1,
+    Array jika total adalah true atau lebih dari 1
+    Boolean false jika tidak menemukan data.
+```
+
+Mengambil data dari tabel berdasarkan id.
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        /**
+         * Mengambil satu baris dengan id 1
+         */
+        $result = $this->PTrending->get(1);
+        // SELECT *
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`id` = 1
+        //  ORDER BY `id` DESC
+        //  LIMIT 1
+        //
+
+        deb($result);
+        // stdClass Object
+        //  (
+        //      [id] => 1
+        //      [post] => 1
+        //      [tag] => 6
+        //      [category] => 2
+        //      [view] => 11999
+        //      [created] => 2016-10-21 09:55:26
+        //  )
+
+        /**
+         * Mengambil semua baris dengan id 1 atau 2.
+         */
+        $result = $this->PTrending->get([1,2], true);
+        //  SELECT *
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`id` IN(1, 2)
+        //  ORDER BY `id` DESC
+
+        deb($result);
+        // Array
+        //  (
+        //      [0] => stdClass Object
+        //          (
+        //              [id] => 2
+        //              [post] => 1
+        //              [tag] => 6
+        //              [category] => 2
+        //              [view] => 12000
+        //              [created] => 2016-10-21 09:59:51
+        //          )
+        //
+        //      [1] => stdClass Object
+        //          (
+        //              [id] => 1
+        //              [post] => 1
+        //              [tag] => 6
+        //              [category] => 2
+        //              [view] => 11999
+        //              [created] => 2016-10-21 09:55:26
+        //          )
+        //  )
+
+    }
+}
+```
+
+## getBy($field, $value, $total=1, $page=1, $order=['id'=>'DESC'])
+```
+PARAMETER
+    $field String name kolom untuk difilter.
+    $value String|Integer|Array Nilai kolom untuk pem-filter.
+    $total Integer Total baris yang ingin di ambil
+        true untuk mengambil semua baris
+        false jika hanya ingin mengambil satu baris
+    $page Integer Halaman untuk pagination, false atau 1 untuk halaman 1.
+    $order Array kondisi pengurutan baris
+    
+RETURN
+    Object jika total adalah false atau 1,
+    Array jika total adalah true atau lebih dari 1
+    Boolean false jika tidak menemukan data.
+```
+
+Mengambil data dari tabel dimana nilai kolom lain ditentukan.
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $result = $this->PTrending->getBy('tag', 8, 2);
+        // SELECT *
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`tag` = 8
+        //  ORDER BY `id` DESC
+        //  LIMIT 2
+
+        $result = $this->PTrending->getBy('tag', array(8,9), 3);
+        // SELECT *
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`tag` IN(8, 9)
+        //  ORDER BY `id` DESC
+        //  LIMIT 3
+
+        $ids = array(8,9,10,11,12);
+        $result = $this->PTrending->getBy('tag', $ids, 3, 2);
+        // SELECT *
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`tag` IN(8, 9, 10, 11, 12)
+        //  ORDER BY `id` DESC
+        //  LIMIT 3, 3
+
+        $result = $this->PTrending->getBy('tag', $ids, 3, 2, ['view'=>'DESC']);
+        // SELECT *
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`tag` IN(8, 9, 10, 11, 12)
+        //  ORDER BY `view` DESC
+        //  LIMIT 3, 3
+
+        $ords = array(
+            'category' => 'ASC',
+            'view' => 'DESC'
+        );
+        $result = $this->PTrending->getBy('tag', $ids, 3, 2, $ords);
+        // SELECT *
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`tag` IN(8, 9, 10, 11, 12)
+        //  ORDER BY `category` ASC, `view` DESC
+        //  LIMIT 3, 3
+    }
+}
+```
+
+## getByCond($cond, $total=1, $page=1, $order=['id'=>'DESC'])
+```
+PARAMETER
+    $cond Array daftar kondisi where untuk memfilter data
+    $total Integer Total baris yang ingin di ambil
+        true untuk mengambil semua baris
+        false jika hanya ingin mengambil satu baris
+    $page Integer Halaman untuk pagination, false atau 1 untuk halaman 1.
+    $order Array kondisi pengurutan baris
+RETURN
+    Object jika total adalah false atau 1,
+    Array jika total adalah true atau lebih dari 1
+    Boolean false jika tidak menemukan data.
+```
+
+Mengambil data dari tabel dengan [SQL Condition](#sql-condition).
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $cond = array(
+            'category' => 8,
+            'tag' => array(9,10)
+        );
+
+        $result = $this->PTrending->getByCond($cond, 2, 2);
+        // SELECT *
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`category` = 8
+        //    AND `post_trending`.`tag` IN(9, 10)
+        //  ORDER BY `id` DESC
+        //  LIMIT 2, 2
     }
 }
 ```
