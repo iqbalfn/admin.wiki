@@ -29,7 +29,7 @@ class Banner_model extends MY_Model
     }
 }
 ```
-Model bisa di generasi dengan [alat ini](http://iqbalfn.com/phun/2016/10/19/ci-admin-model-generator.html) jika model yang dibuat memiliki bentuk standar seperti di atas.
+Model bisa di generasi dengan [alat ini](http://iqbalfn.com/tools/2016/10/19/ci-admin-model-generator.html) jika model yang dibuat memiliki bentuk standar seperti di atas.
 
 Pada dasarnya, bentuk model di atas sudah memenuhi sebagian besar modul di engine CI Admin. [Method](System-Model-Method) yang diambil dari `MY_Model` sudah memenuhi hampir sebagian besar semua transaksi database.
 
