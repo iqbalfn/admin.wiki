@@ -38,6 +38,10 @@ Mengingat semua model harus extends dari `MY_Model`, maka secara otomatis semua 
    1. [sumByCond](#sumbycondcond-field)
 1. [truncate](#truncate)
 
+Beberapa referensi tambahan untuk Model adalah:
+
+1. [SQL Condition](#sql-condition)
+
 ## setTableIndex($index)
 ```
 PARAMETER
@@ -1218,4 +1222,60 @@ class Product extends MY_Contrller
         // TRUNCATE `post_trending`
     }
 }
+```
+
+## SQL Condition
+Ketika menjalankan perintah-perintah yang diakhiri dengan `...ByCond`, seperti `getByCond`,
+`setByCond`, dan lainya, diharapkan parameter pertama adalah `field` => `value` pair
+yang akan digunakan sebagai dasar pembentukan query `WHERE`.
+
+Contoh sederhana:
+
+```PHP
+$cond = array(
+    'id' => 1,
+    'name' => 'movie'
+);
+// WHERE `table`.`id` = 1 AND `table`.`name` = 'movie'
+```
+
+Pada contoh di atas terlihat standar array akan diubah menjadi `WHERE` dengan hubungan `AND`,
+dimana array key diubah menjadi nama kolom, dan nilai array diubah menjadi nilai
+pembanding. Dalam konversi seperti ini, `=` ( sama dengan ) selalu digunakan untuk pembanding.
+
+Jika nilai dari suatu kolom lebih dari satu, maka simpan nilai tersebut di dalam
+suatu array:
+
+```PHP
+$cond = array(
+    'id' => array( 1, 2, 3 )
+);
+// WHERE `table`.`id` IN(1, 2, 3)
+```
+
+Jika pembanding antara kolom dengan nilai bukan `=` ( sama dengan ), maka nilai
+dari array harus dalam format `object`. Beberapa pembanding yang dikenal adalah
+`>`, `<`, `!=`, `=`, `>=`, `<=`, `LIKE`, `NOT LIKE`, `IN`, dan `NOT IN`. Jika ingin
+menggunakan pembanding seperti ini, maka gunakan object sebagai nilai array:
+
+```PHP
+$cond = array(
+    'id' => (object)array('>', 1)
+);
+// WHERE `table`.`id` > 1
+
+$cond = array(
+    'id' => (object)array('<', 10)
+);
+// WHERE `table`.`id` < 10
+
+$cond = array(
+    'name' => (object)array('LIKE', 'lorem')
+);
+// WHERE `table`.`category` LIKE '%lorem%' ESCAPE '!'
+
+$cond = array(
+    'id' => (object)array('NOT IN', array(1,2,3))
+);
+// WHERE `table`.`id` NOT IN(1, 2, 3)
 ```
