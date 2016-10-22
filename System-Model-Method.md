@@ -33,10 +33,10 @@ Mengingat semua model harus extends dari `MY_Model`, maka secara otomatis semua 
 1. [set](#setid-fields)
    1. [setBy](#setbyfield-value-fields)
    1. [setByCond](#setbycondcond-fields)
-1. sum
-   1. sumBy
-   1. sumByCond
-1. truncate
+1. [sum](#sumfield)
+   1. [sumBy](#sumbywhere_field-value-field)
+   1. [sumByCond](#sumbycondcond-field)
+1. [truncate](#truncate)
 
 ## setTableIndex($index)
 ```
@@ -1109,6 +1109,113 @@ class Product extends MY_Contrller
         // UPDATE `post_trending` SET `view` = 11
         //  WHERE `post_trending`.`category` = 8
         //    AND `post_trending`.`tag` IN(9, 10)
+    }
+}
+```
+
+## sum($field)
+```
+PARAMETER
+    $field String kolom yang akan dijumlahkan
+RETURN
+    Integer hasil perjumlahan atau false jika gagal
+```
+
+Menjumlahkan nilai suatu kolom untuk semua baris.
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+        $result = $this->PTrending->sum('view');
+        // SELECT SUM(`view`) AS `view` FROM `post_trending`
+    }
+}
+```
+
+## sumBy($where_field, $value, $field)
+```
+PARAMETER
+    $where_field String Nama kolom untuk difilter.
+    $value String|Integer|Array Nilai kolom untuk pem-filter.
+    $field String kolom yang akan dijumlahkan
+RETURN
+    Integer hasil perjumlahan atau false jika gagal
+```
+
+Menjumlahkan nilai suatu kolom yang mana nilai suatu kolom ditentukan
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $result = $this->PTrending->sumBy('category', 8, 'view');
+        // SELECT SUM(`view`) AS `view`
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`category` = 8
+
+        $result = $this->PTrending->sumBy('category', array(8,9), 'view');
+        // SELECT SUM(`view`) AS `view`
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`category` IN(8, 9)
+    }
+}
+```
+
+## sumByCond($cond, $field)
+```
+PARAMETER
+    $cond Array daftar kondisi where untuk memfilter data
+    $field String kolom yang akan dijumlahkan
+RETURN
+    Integer hasil perjumlahan atau false jika gagal
+```
+
+Menjumlahkan nilai suatu kolom yang memenuhi kriteria [SQL Condition](#sql-condition).
+
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $cond = array(
+            'category' => 8,
+            'tag' => array(9,10)
+        );
+
+        $result = $this->PTrending->sumByCond($cond, 'view');
+        // SELECT SUM(`view`) AS `view`
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`category` = 8
+        //    AND `post_trending`.`tag` IN(9, 10)
+    }
+}
+```
+
+## truncate()
+```
+RETURN
+    Boolean true jika berhasil, false jika gagal
+```
+
+Mengosongkan/mereset tabel dan nilai auto-increment-nya
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+        $result = $this->PTrending->truncate();
+        // TRUNCATE `post_trending`
     }
 }
 ```
