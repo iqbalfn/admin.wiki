@@ -12,7 +12,8 @@ CI Admin adalah engine berbasis CodeIgniter. Engine ini sudah terintegrasi denga
 1. System
    1. [Model](System-Model)
       1. [Tabel](System-Tabel)
-      1. [Method](System-Model-Method) --
+      1. [Method](System-Model-Method)
+   1. [Controller](System-Controller)
 1. Library
    1. [ObjectFormatter](Library-ObjectFormatter) --
 1. Lampiran
