@@ -1,4 +1,4 @@
-Mengingat semua model harus extends dari `MY_Model`, maka secara otomatis juga semua model langsung bisa menggunakan methods di bawah:
+Mengingat semua model harus extends dari `MY_Model`, maka secara otomatis semua model bisa menggunakan methods di bawah:
 
 1. [setTableIndex](#settableindexindex)
 1. [avg](#avgfield)
@@ -21,18 +21,18 @@ Mengingat semua model harus extends dari `MY_Model`, maka secara otomatis juga s
 1. [inc](#incid-field-total1-update_fieldfalse)
    1. [incBy](#incbywhere_field-value-field-total1-update_fieldfalse)
    1. [incByCond](#incbycondcond-field-total1-update_fieldfalse)
-1. max
-   1. maxBy
-   1. maxByCond
-1. min
-   1. minBy
-   1. minByCond
-1. remove
-   1. removeBy
-   1. removeByCond
-1. set
-   1. setBy
-   1. setByCond
+1. [max](#maxfield)
+   1. [maxBy](#maxbywhere_field-value-field)
+   1. [maxByCond](#maxbycondcond-field)
+1. [min](#minfield)
+   1. [minBy](#minbywhere_field-value-field)
+   1. [minByCond](#minbycondcond-field)
+1. [remove](#removeid)
+   1. [removeBy](#removebyfield-value)
+   1. [removeByCond](#removebycondcond)
+1. [set](#setid-fields)
+   1. [setBy](#setbyfield-value-fields)
+   1. [setByCond](#setbycondcond-fields)
 1. sum
    1. sumBy
    1. sumByCond
@@ -759,6 +759,356 @@ class Product extends MY_Contrller
         //  WHERE `post_trending`.`category` = 8
         //    AND `post_trending`.`tag` IN(9, 10)
 
+    }
+}
+```
+
+## max($field)
+```
+PARAMETER
+    $field String Nama kolom yang akan dibandingkan
+RETURN
+    Integer nilai tertinggi dalam suatu kolom, atau false jika gagal.
+```
+
+Membandingkan dan mengambil nilai tertinggi untuk suatu kolom untuk semua data yang ada.
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+        $result = $this->PTrending->max('view');
+        // SELECT MAX(`view`) AS `view` FROM `post_trending`
+    }
+}
+```
+
+## maxBy($where_field, $value, $field)
+```
+PARAMETER
+    $where_field String Nama kolom untuk difilter.
+    $value String|Integer|Array Nilai kolom untuk pem-filter.
+    $field String Nama kolom yang akan dibandingkan
+RETURN
+    Integer nilai tertinggi dalam suatu kolom, atau false jika gagal.
+```
+
+Mengambil nilai tertinggi untuk suatu kolom dimana nilai dari kolom yang lain ditentukan.
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $result = $this->PTrending->maxBy('category', 8, 'view');
+        // SELECT MAX(`view`) AS `view`
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`category` = 8
+
+        $result = $this->PTrending->maxBy('category', array(8,9), 'view');
+        // SELECT MAX(`view`) AS `view`
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`category` IN(8, 9)
+    }
+}
+```
+
+## maxByCond($cond, $field)
+```
+PARAMETER
+    $cond Array daftar kondisi where untuk memfilter data
+    $field String Nama kolom yang akan dijumlahkan dan dirata-ratakan
+RETURN
+    Integer nilai tertinggi dalam suatu kolom, atau false jika gagal.
+```
+Mengambil nilai tertinggi untuk suatu kolom dengan [SQL Condition](#sql-condition).
+
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $cond = array(
+            'category' => 8,
+            'tag' => array(9,10)
+        );
+
+        $result = $this->PTrending->maxByCond($cond, 'view');
+        // SELECT MAX(`view`) AS `view`
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`category` = 8
+        //  AND `post_trending`.`tag` IN(9, 10)
+    }
+}
+```
+
+## min($field)
+```
+PARAMETER
+    $field String Nama kolom yang akan dibandingkan
+RETURN
+    Integer nilai terendah dalam suatu kolom, atau false jika gagal.
+```
+
+Membandingkan dan mengambil nilai terendah untuk suatu kolom untuk semua data yang ada.
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+        $result = $this->PTrending->min('view');
+        // SELECT MIN(`view`) AS `view` FROM `post_trending`
+    }
+}
+```
+
+## minBy($where_field, $value, $field)
+```
+PARAMETER
+    $where_field String Nama kolom untuk difilter.
+    $value String|Integer|Array Nilai kolom untuk pem-filter.
+    $field String Nama kolom yang akan dibandingkan
+RETURN
+    Integer nilai terendah dalam suatu kolom, atau false jika gagal.
+```
+
+Mengambil nilai terendah untuk suatu kolom dimana nilai dari kolom yang lain ditentukan.
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $result = $this->PTrending->minBy('category', 8, 'view');
+        // SELECT MIN(`view`) AS `view`
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`category` = 8
+
+        $result = $this->PTrending->minBy('category', array(8,9), 'view');
+        // SELECT MIN(`view`) AS `view`
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`category` IN(8, 9)
+    }
+}
+```
+
+## minByCond($cond, $field)
+```
+PARAMETER
+    $cond Array daftar kondisi where untuk memfilter data
+    $field String Nama kolom yang akan dijumlahkan dan dirata-ratakan
+RETURN
+    Integer nilai terendah dalam suatu kolom, atau false jika gagal.
+```
+Mengambil nilai terendah untuk suatu kolom dengan [SQL Condition](#sql-condition).
+
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $cond = array(
+            'category' => 8,
+            'tag' => array(9,10)
+        );
+
+        $result = $this->PTrending->minByCond($cond, 'view');
+        // SELECT MIN(`view`) AS `view`
+        //  FROM `post_trending`
+        //  WHERE `post_trending`.`category` = 8
+        //  AND `post_trending`.`tag` IN(9, 10)
+    }
+}
+```
+
+## remove($id)
+```
+PARAMETER
+    $id Integer|Array ID kolom yang akan dihapus
+RETURN
+    Boolean true jika berhasil, false jika gagal
+```
+
+Menghapus semua baris dengan id `$id`.
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+        $result = $this->PTrending->remove('view');
+        // DELETE FROM `post_trending` WHERE `post_trending`.`id` = 'view'
+    }
+}
+```
+
+## removeBy($field, $value)
+```
+PARAMETER
+    $field String Nama kolom untuk difilter.
+    $value String|Integer|Array Nilai kolom untuk pem-filter.
+RETURN
+    Boolean true jika berhasil, false jika gagal
+```
+
+Menghapus semua baris ditentukan oleh nilai suatu kolom
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $result = $this->PTrending->removeBy('category', 8);
+        // DELETE FROM `post_trending`
+        //  WHERE `post_trending`.`category` = 8
+
+        $result = $this->PTrending->removeBy('category', array(8,9));
+        // DELETE FROM `post_trending`
+        //  WHERE `post_trending`.`category` IN(8, 9)
+    }
+}
+```
+
+## removeByCond($cond)
+```
+PARAMETER
+    $cond Array daftar kondisi where untuk memfilter data
+RETURN
+    Boolean true jika berhasil, false jika gagal
+```
+
+Menghapus semua baris yang memenuhi kriteria [SQL Condition](#sql-condition).
+
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $cond = array(
+            'category' => 8,
+            'tag' => array(9,10)
+        );
+
+        $result = $this->PTrending->removeByCond($cond);
+        // DELETE FROM `post_trending`
+        //  WHERE `post_trending`.`category` = 8
+        //  AND `post_trending`.`tag` IN(9, 10)
+    }
+}
+```
+
+## set($id, $fields)
+```
+PARAMETER
+    $id Integer|Array ID kolom yang akan diupdate
+    $fields Array kolom-value pair data yang akan diupdate.
+RETURN
+    Boolean true jika berhasil, false jika gagal
+```
+
+Meng-update semua baris dengan id `$id` dengan data yang baru sesuai dengan `$fields`.
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $new_data = array(
+            'view' => 1
+        );
+        $result = $this->PTrending->set(1, $new_data);
+        // UPDATE `post_trending` SET `view` = 1 WHERE `post_trending`.`id` = 1
+    }
+}
+```
+
+## setBy($field, $value, $fields)
+```
+PARAMETER
+    $field String Nama kolom untuk difilter.
+    $value String|Integer|Array Nilai kolom untuk pem-filter.
+    $fields Array kolom-value pair data yang akan diupdate.
+RETURN
+    Boolean true jika berhasil, false jika gagal
+```
+
+Mengupdate semua baris dengan data dari `$fields` yang mana nilai suatu kolom ditentukan
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $new_data = array(
+            'view' => 12
+        );
+
+        $result = $this->PTrending->setBy('category', 8, $new_data);
+        // UPDATE `post_trending` SET `view` = 12
+        //  WHERE `post_trending`.`category` = 8
+
+        $result = $this->PTrending->setBy('category', array(8,9), $new_data);
+        // UPDATE `post_trending` SET `view` = 12
+        //  WHERE `post_trending`.`category` IN(8, 9)
+    }
+}
+```
+
+## setByCond($cond, $fields)
+```
+PARAMETER
+    $cond Array daftar kondisi where untuk memfilter data
+    $fields Array kolom-value pair data yang akan diupdate.
+RETURN
+    Boolean true jika berhasil, false jika gagal
+```
+
+Meng-update semua baris yang memenuhi kriteria [SQL Condition](#sql-condition).
+
+```PHP
+// controller
+class Product extends MY_Contrller
+{
+    ...
+    public function index(){
+        $this->load->model('Posttrending_model', 'PTrending');
+
+        $cond = array(
+            'category' => 8,
+            'tag' => array(9,10)
+        );
+        $new_data = array(
+            'view' => 11
+        );
+
+        $result = $this->PTrending->setByCond($cond, $new_data);
+        // UPDATE `post_trending` SET `view` = 11
+        //  WHERE `post_trending`.`category` = 8
+        //    AND `post_trending`.`tag` IN(9, 10)
     }
 }
 ```
