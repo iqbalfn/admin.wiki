@@ -1,19 +1,19 @@
 Mengingat semua controller harus extends dari `MY_Controller`, maka secara otomatis controller bisa menggunakan methods dan properties di bawah:
 
-1. [session](#session)
-1. [user](#user)
-1. [enum](#enum)
-1. [setting](#setting)
-1. [theme](#theme)
-1. [menu](#menu)
-1. [form](#form)
-1. [ometa](#ometa)
-1. [event](#event)
 1. [ajax](#ajaxdata-errorfalse-appendnull)
 1. [can_i](#can_iperms)
+1. [event](#event)
+1. [enum](#enum)
+1. [form](#form)
+1. [menu](#menu)
+1. [ometa](#ometa)
 1. [redirect](#redirectnext-statusnull)
 1. [respond](#respondview-paramsarray)
+1. [session](#session)
+1. [setting](#setting)
 1. [show_404](#show_404)
+1. [theme](#theme)
+1. [user](#user)
 
 ## session
 Adalah property dari controller yang menyimpan informasi session user yang sedang login dalam type object.
