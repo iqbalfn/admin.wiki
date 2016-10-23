@@ -26,7 +26,7 @@ Setiap controller harus mengikuti spesifikasi di bawah, dengan tujuan mensetarak
 
 Setiap tabel pada umumnya memiliki satu controller, tapi tidak selalu.
 
-Nama controller yang menangani primary object harus bernama `Object` dan disimpan di `application/controller/admin/[primary object]/Object.php`. Contoh primary object adalah `post`, `product`, `movie`.
+Nama controller yang menangani primary object harus bernama `Object` dan disimpan di `application/controller/admin/[nama object]/Object.php`. Contoh primary object adalah `post`, `product`, `movie`.
 ```
 tabel    | controller | file
 ---------+------------+--------------------------------------------------
@@ -62,7 +62,56 @@ Ketentuan-ketentuan lainnya adalah:
    1. Diawali dengan kapital
    1. Selain karakter pertama, semuanya huruf kecil ( lowercase )
    1. Sangat disarankan untuk menghilangkan angka pada nama controller
-1. Sebaiknya satu tabel ditangani oleh satu controller ( disarankan )
+1. Sebaiknya satu tabel ditangani oleh satu controller ( disarankan tapi tidak mutlak )
 1. Controller harus extends dari `MY_Controller`.
 1. Harus mendefinisikan magic method `__construct`.
 1. Pada magic method `__construct`, setiap controller harus memanggil `parent::__construct();`.
+
+## Loading Model
+
+Jika controller ini berhubungan dengan model, maka load model dimana dia dibutuhkan, jika model tersebut dibutuhkan di semua router/method, maka load model tersebut di magic method `__construct`. Namai model yang terload dengan nama object yang mewakilinya, jika model yang di load adalah object pendukung, awali nama model tersebut dengan huruf pertama object yang diwakili dilanjutkan dengan nama pendukung object.
+```
+model                   | nama
+------------------------+----------
+Post_model              | Post
+Postcategory_model      | PCategory
+Postcategorychain_model | PCChain
+```
+Jika pada suatu ketentuan me-load model pendukung object yang akan bernama duplikat, tambahkan satu karaketer pada nama object atau pendukng object
+```
+model                      | nama
+---------------------------+------------
+Post_model                 | Post
+Postcategory_model         | PCategory
+Postcategorychain_model    | PCChain
+Product_model              | Product
+Productcategory_model      | PrCategory
+Productcategorychain_model | PrCChain
+```
+
+```PHP
+<?php
+
+if(!defined('BASEPATH'))
+    die;
+
+/**
+ * The `Object` controller
+ */
+class Object extends MY_Controller
+{
+
+    function __construct(){
+        parent::__construct();
+
+        $this->load->model('Post_model', 'Post');
+        $this->load->model('Postcategory_model', 'PCategory');
+        $this->load->model('Postcategorychain_model', 'PCChain');
+
+        $this->load->model('Product_model', 'Product');
+        $this->load->model('Productcategory_model', 'PrCategory');
+        $this->load->model('Productcategorychain_model', 'PrCChain');
+    }
+
+}
+```
