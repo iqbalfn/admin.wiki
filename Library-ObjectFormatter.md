@@ -1,0 +1,436 @@
+Adalah salah satu library engine CI Admin yang cukup powerful. ObjectFormatter bertugas mengisi dan memformat data dari database sehinnga siap digunakan oleh view atau API. Contoh sederhana:
+```PHP
+class Object extends MY_Controller
+{
+    function __construct(){
+        parent::__construct();
+    }
+
+    function index(){
+        $this->load->library('ObjectFormatter', '', 'formatter');
+        $this->load->model('Post_model', 'Post');
+        $post = $this->Post->get(1); // Mengambil data post dari database.
+        deb($post);
+    }
+}
+```
+
+Pada contoh di atas, data yang diambil dari database langsung di-echo ke browser sebelum di format, sehingga hasilnya adalah:
+```
+stdClass Object
+(
+    [id] => 1
+    [user] => 1
+    [title] => The Title
+    [slug] => the-title
+    [cover] => /media/d2/73/72/d27372fbf1c49ada7fc4c64e86ee1730.JPG
+    [embed] => https://www.youtube.com/watch?v=tU1krrUM26Q
+    [content] => <p>The Content</p>
+    [status] => 1
+    [featured] => 1
+    [editor_pick] => 0
+    [updated] => 2016-10-24 21:14:51
+    [published] => 0000-00-00 00:00:00
+    [created] => 2016-10-25 04:14:51
+)
+```
+Dengan struktur data seperti ini, view akan kesulitan untuk menyelesaikan tugasnya, karena di beberapa bagian view harus berhubungan dengan database untuk mengisi data-data tersebut. Contoh, ketika view ingin menampilkan data `fullname` user yang membuat post ini, maka view harus mengambil dari database data user dengan `id` 1. Begitu juga dengan property `created` yang harus meng-conversi nilai tanggal MySQL menjadi nilai tanggal PHP. Termasuk juga property `status`, view harus tahu arti property `status` dengan nilai 1.
+
+Untuk menghidari proses yang berlebihan di view, maka sebaiknya data tersebut diformat sebelum dikirim ke view:
+```PHP
+class Object extends MY_Controller
+{
+    function __construct(){
+        parent::__construct();
+    }
+
+    function index(){
+        $this->load->library('ObjectFormatter', '', 'formatter');
+        $this->load->model('Post_model', 'Post');
+        $post = $this->Post->get(1); // Mengambil data post dari database.
+        if($post)
+            $post = $this->formatter->post($post, false, true); // format data post
+        deb($post);
+    }
+}
+```
+Begitu data diformat, sekarang nilai dari variabel `$post` menjadi:
+```
+stdClass Object
+(
+    [id] => 1
+    [user] => stdClass Object
+        (
+            [id] => 1
+            [name] => root
+            [fullname] => System
+            [email] => root@system.admin
+            [avatar] => objMedia Object
+                (
+                    [value] => /media/cb/14/68/cb1468a028641073925016a1cb6a4876.JPG
+                    [hotlinking] => 
+                )
+
+            [about] => objText Object
+                (
+                    [value] => This is about me
+                    [clean:objText:private] => 
+                )
+
+            [website] => http://iqbalfn.com/
+            [status] => objEnum Object
+                (
+                    [value] => 2
+                    [label] => Unverified
+                )
+
+            [created] => objDate Object
+                (
+                    [time] => 1477144405
+                    [value] => 2016-10-22 13:53:25
+                )
+
+            [page] => /user/root
+        )
+
+    [title] => objText Object
+        (
+            [value] => The Title
+            [clean:objText:private] => 
+        )
+
+    [slug] => the-title
+    [cover] => objMedia Object
+        (
+            [value] => /media/d2/73/72/d27372fbf1c49ada7fc4c64e86ee1730.JPG
+            [hotlinking] => 
+        )
+
+    [embed] => <iframe width="560" height="314" src="https://www.youtube.com/embed/tU1krrUM26Q" allowFullscreen="1"></iframe>
+    [gallery] => 0
+    [content] => objText Object
+        (
+            [value] => <p>The Content</p>
+            [clean:objText:private] => 
+        )
+
+    [status] => objEnum Object
+        (
+            [value] => 1
+            [label] => Draft
+        )
+
+    [featured] => 1
+    [updated] => objDate Object
+        (
+            [time] => 1477343691
+            [value] => 2016-10-24 21:14:51
+        )
+
+    [published] => objDate Object
+        (
+            [time] => -62169984000
+            [value] => 0000-00-00 00:00:00
+        )
+
+    [created] => objDate Object
+        (
+            [time] => 1477368891
+            [value] => 2016-10-25 04:14:51
+        )
+
+    [category] => Array
+        (
+            [0] => stdClass Object
+                (
+                    [id] => 1
+                    [name] => objText Object
+                        (
+                            [value] => First Category
+                            [clean:objText:private] => 
+                        )
+
+                    [slug] => first-category
+                    [parent] => 0
+                    [user] => 1
+                    [description] => objText Object
+                        (
+                            [value] => The description
+                            [clean:objText:private] => 
+                        )
+
+                    [posts] => 1
+                    [updated] => objDate Object
+                        (
+                            [time] => 1477343690
+                            [value] => 2016-10-24 21:14:50
+                        )
+
+                    [created] => objDate Object
+                        (
+                            [time] => 1477368798
+                            [value] => 2016-10-25 04:13:18
+                        )
+
+                    [page] => /post/category/first-category
+                    [chain_id] => 1
+                )
+
+        )
+    [page] => /post/read/the-title
+)
+```
+Sekarang object post juga sudah otomatis memiliki property `page` dan property `category` yang diambil dari table `post_category_chain` dengan `post_category`. Dengan data seperti di atas, view tidak lagi perlu memanggil query untuk mendapatkan data user, cukup dengan `$post->user->fullname` dan fullname user sudah bisa diprint. Begitu juga property `published`, `updated`, atau `created`, dengan perintah `$post->created->format('M d, Y H:i')` sudah langsung memformat nilai tanggal.
+
+Data di atas diformat menggunakan config formatter seperti di bawah, data formatter disimpan di `application/config/object_formatter.php`
+```PHP
+$config['object_formatter'] = array(
+    'post' => array(
+        'category' => '@chain[post_category]',
+        'title' => 'text',
+        'user' => '@parent[user]',
+        'page' => 'join(/post/read/|$slug)',
+        'content' => 'text',
+        'cover' => 'media',
+        'status' => 'enum',
+        'featured' => 'boolean',
+        'editor_pick' => 'boolean',
+        'embed' => 'embed',
+        'created' => 'date',
+        'published' => 'date',
+        'updated' => 'date'
+    )
+);
+```
+
+## Menggunakan Library
+
+Library ini tidak ter-load secara otomati, controller harus me-load secara manual sebelum digunakan. Secara umum, library ObjectFormatter diload dengan nama `formatter`.
+```php
+    public function index(){
+        $this->load->library('ObjectFormatter', '', 'formatter');
+    }
+```
+
+Library ini menggunakan magic method dimana property pertama yang digunakan adalah nama object yang akan digunakan untuk memformatnya. Sebagai contoh, memanggil formatter dengan syntax `$this->formatter->post(...)` akan memformat data yang dikirim sesuai dengan formatter config dengan array key `post`. Jika config formatter dengan key `post` tidak ditemukan, maka data akan dikembalikan seperti apa adanya.
+
+Formatter memiliki 3 parameter, yaitu:
+
+### $objects `Array|Object`
+
+Adalah data yang akan diformat. Bisa dalam type object untuk memformat hanya satu object, atau bisa juga dalam type array yang berisi koleksi type object untuk memformat banyak data sekaligus. Jika terdapat bayak formatter pada type object yang sama, sangat disarankan untuk melakukan formatting sekaligus.
+
+```php
+    public function index(){
+        $this->load->library('ObjectFormatter', '', 'formatter');
+        $this->load->model('Post_model', 'Post');
+
+        // memformat hanya satu object.
+        $single_object = $this->Post->get(1);
+        $single_object = $this->formatter->post($single_object);
+
+        // memformat banyak object sekaligus.
+        $multiple_object = $this->Post->getBy('user', 1, 12);
+        $multiple_object = $this->formatter->post($multiple_object);
+    }
+```
+
+### $arraykey `Boolean|String` `false`
+
+Adalah nama property object yang akan digunakan sebagai key array pada saat pengembalian, hanya jika parameter `$objects` adalah array untuk koleksi multiple object. Jika property ini diisi dengan boolean `true` atau string `id` maka property `id` dari masing-masing object akan dijadikan array key pada saat pengembalian setelah diformat. Nilai standar untuk parameter ini adalah `false` yang artinya array key tidak dirubah.
+
+```php
+    public function index(){
+        $this->load->library('ObjectFormatter', '', 'formatter');
+        $this->load->model('Post_model', 'Post');
+
+        $multiple_object = $this->Post->getBy('user', 1, 12);
+
+        // memformat banyak object sekaligus dimana property `slug` dijadikan array key.
+        $multiple_object = $this->formatter->post($multiple_object, 'slug');
+    }
+```
+
+Karena property `slug` dijadikan array key pada formatter di atas, maka nilai dari variabel `$multiple_object` sekarang menjadi:
+```
+Array
+(
+    [the-second-article] => stdClass Object
+        (
+            [id] => 2
+            [slug] => the-second-article
+            ...
+        )
+    [the-title] => stdClass Object
+        (
+            [id] => 1
+            [slug] => the-title
+            ...
+        )
+)
+```
+
+## $fetch `Boolean|Array` `true`
+
+Parameter ketiga adalah `$fetch` yang menginformasikan data dari tabel lain yang akan diambil. Nilai standar untuk parameter ini adalah `true` yang artinya hanya mengambil data dari tabel lain yang merupakan property langsung object yang sedang diformat. Jika nilai property ini `false`, maka tidak ada data dari tabel lain yang akan diambil. Ketika formatter mengambil data dari tabel lain, maka secara internal object yang baru diambil akan diformat dengan parameter `fetch` adalah `false` kecuali ditentukan. Melihat pada contoh sebelumnya, bahwa property `user` pada object `post` memiliki config `@parent[user]`. Yang artinya data lebih lengkap tentang ini property ini ada di tabel `user`, dengan mengisi nilai parameter `$fetch` dengan `true`, maka property `user` akan diambil dari tabel `user`. Tapi jika diisi dengan `false`, maka nilai property ini tidak diambil dari tabel `user`, dan dibiarkan seperti apa adanya.
+
+```php
+    public function index(){
+        $this->load->library('ObjectFormatter', '', 'formatter');
+        $this->load->model('Post_model', 'Post');
+
+        $post = $this->Post->get(1);
+        $post = $this->formatter->post($post, false, false);
+    }
+```
+
+Pada contoh di atas, property `$fetch` adalah `false`, yang artinya formatter tidak akan berurusan dengan tabel lain. Dengan begitu, variabel `post` sekarang bernilai:
+```
+stdClass Object
+(
+    [id] => 1
+    [user] => 1
+    ...
+)
+```
+Lihat nilai property `user` tetap berisi 1, sama seperti sebelum diformat.
+
+Jika hanya ingin mengambil data dari tabel lain untuk properties tertentu, isikan daftar property yang akan diambil di property ini dalam format array. Contohnya, saya hanya ingin mengambil property `category`, dan `tag`, tapi tidak untuk property `user`. Dengan begitu, bentuk formatter saya menjadi:
+
+```php
+    public function index(){
+        $this->load->library('ObjectFormatter', '', 'formatter');
+        $this->load->model('Post_model', 'Post');
+
+        $post = $this->Post->get(1);
+
+        $fetch = array(
+            'category',
+            'tag'
+        );
+        $post = $this->formatter->post($post, false, $fetch);
+    }
+```
+
+Dengan bentuk formatter seperti diatas, nilai variabel `$post` sekarang adalah:
+```
+stdClass Object
+(
+    [id] => 1
+    [user] => 1
+    ...
+    [created] => objDate Object
+        (
+            [time] => 1477368891
+            [value] => 2016-10-25 04:14:51
+        )
+
+    [category] => Array
+        (
+            [0] => stdClass Object
+                (
+                    [id] => 1
+                    [name] => objText Object
+                        (
+                            [value] => First Category
+                            [clean:objText:private] => 
+                        )
+
+                    [slug] => first-category
+                    [user] => 1
+                    ...
+                )
+
+        )
+
+    [tag] => Array
+        (
+            [0] => stdClass Object
+                (
+                    [id] => 1
+                    [name] => objText Object
+                        (
+                            [value] => Lorem
+                            [clean:objText:private] => 
+                        )
+
+                    [slug] => lorem
+                    [user] => 1
+                    ...
+                )
+
+        )
+    ...
+)
+```
+
+Lihat bahwa property `user` tetap dibiarkan seperti apa adanya, dan hanya mengisi properies `category` dan `tag`.
+
+Kondisi yang lebih extrim lagi, bagaimana jika saya tidak perlu property `$user` dari `post`, tapi saya perlu property `category` dan property `user` dari masing-masing category tersebut? Dengan kondisi seperti ini, nilai parameter `fetch` bisa buat seperti dibawah:
+```php
+    public function index(){
+        $this->load->library('ObjectFormatter', '', 'formatter');
+        $this->load->model('Post_model', 'Post');
+
+        $post = $this->Post->get(1);
+
+        $fetch = array(
+            'category' => array( 'user' )
+        );
+        $post = $this->formatter->post($post, false, $fetch);
+    }
+```
+
+Dengan bentuk formatter seperti di atas, property dari `post` yang diambil dari tabel lain hanya property tabel. Karena nilai `fetch` untuk property category disini adalah `array`, maka nilai dari array ini akan diteruskan ke formatter `post_category`. Ingat, bahwa masing-masing object yang diambil dari tabel lain akan diformat juga secara internal. Dengan bentuk `fetch` seperti ini, maka nilai dari variabel `post` sekarang adalah:
+```
+stdClass Object
+(
+    [id] => 1
+    [user] => 1
+    ...
+    [created] => objDate Object
+        (
+            [time] => 1477368891
+            [value] => 2016-10-25 04:14:51
+        )
+
+    [category] => Array
+        (
+            [0] => stdClass Object
+                (
+                    [id] => 1
+                    [name] => objText Object
+                        (
+                            [value] => First Category
+                            [clean:objText:private] => 
+                        )
+
+                    [slug] => first-category
+                    [parent] => 0
+                    [user] => stdClass Object
+                        (
+                            [id] => 1
+                            [name] => root
+                            [fullname] => System
+                            ...
+                        )
+                )
+        )
+
+    [amp] => /post/amp/the-title
+    [page] => /post/read/the-title
+)
+```
+
+Lihat bahwa sekarang masing-masing property `user` dari property `category` berisi informasi `user`, tapi tidak untuk property `user` dari object `post`.
+
+Bentuk `fetch` bisa sangat panjang jika memang membutuhkan data lebih dalam. Contoh di bawah adalah bentuk `fetch` yang mungkin terjadi:
+```PHP
+    $fetch = array(
+        'category' => array(
+            'category_parent' => array(
+                'user' => array( ... )
+            )
+        ')
+    );
+```
