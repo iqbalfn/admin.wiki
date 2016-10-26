@@ -1,3 +1,8 @@
+## Daftar Isi
+
+1. [Menggunakan Library](#menggunakan-library)
+1. [Konfigurasi](#konfigurasi)
+
 Adalah salah satu library engine CI Admin yang cukup powerful. ObjectFormatter bertugas mengisi dan memformat data dari database sehinnga siap digunakan oleh view atau API. Contoh sederhana:
 ```PHP
 class Object extends MY_Controller
@@ -270,7 +275,7 @@ Array
 )
 ```
 
-## $fetch `Boolean|Array` `true`
+### $fetch `Boolean|Array` `true`
 
 Parameter ketiga adalah `$fetch` yang menginformasikan data dari tabel lain yang akan diambil. Nilai standar untuk parameter ini adalah `true` yang artinya hanya mengambil data dari tabel lain yang merupakan property langsung object yang sedang diformat. Jika nilai property ini `false`, maka tidak ada data dari tabel lain yang akan diambil. Ketika formatter mengambil data dari tabel lain, maka secara internal object yang baru diambil akan diformat dengan parameter `fetch` adalah `false` kecuali ditentukan. Melihat pada contoh sebelumnya, bahwa property `user` pada object `post` memiliki config `@parent[user]`. Yang artinya data lebih lengkap tentang ini property ini ada di tabel `user`, dengan mengisi nilai parameter `$fetch` dengan `true`, maka property `user` akan diambil dari tabel `user`. Tapi jika diisi dengan `false`, maka nilai property ini tidak diambil dari tabel `user`, dan dibiarkan seperti apa adanya.
 
@@ -435,7 +440,7 @@ Bentuk `fetch` bisa sangat panjang jika memang membutuhkan data lebih dalam. Con
     );
 ```
 
-## Config
+## Konfigurasi
 
 Semua config file disimpan di `application/config/object_formatter`.php`. Disimpan dalam format array dimana nama key arraynya adalah nama tabel yang diwakili. Contohnya, untuk formatter tabel `user` diberi nama formatter `user`, dan masing-masing kolom tabel juga menjadi sub-name array. Pun memungkinkan menambah kolom baru yang tidak didefinisikan di tabel.
 ```PHP
@@ -450,7 +455,74 @@ $config['object_formatter'] = array(
 ```
 Ini adalah type formatter lengkap yang dikenali sampai saat ini.
 
-## embed
+1. [boolean](#)
+1. [chain](#)
+1. [date](#)
+1. [delete](#)
+1. [embed](#)
+1. [enum](#)
+1. [integer](#)
+1. [join](#)
+1. [location](#)
+1. [media](#)
+1. [media-list](#)
+1. [member](#)
+1. [parent](#)
+1. [partial](#)
+1. [string](#)
+1. [text](#)
+
+### boolean
+```PHP
+$config['object_formatter'] = array(
+    'my_post' => array(
+        'featured' => 'boolean'
+    )
+);
+```
+Formatter yang bertugas mengubah nilai MySQL menjadi `boolean` PHP. Ada beberapa kondisi nilai property yang akan diubah menjadi false, yaitu `0, '0', 'no', 'false', false, null`. Integer 0 dan string 0 akan tetap diubah menjadi false, begitu juga teks false dan boolean false akan tetap diubah menjadi false. Selain dari nilai itu akan bernilai true.
+
+### date
+```PHP
+$config['object_formatter'] = array(
+    'my_post' => array(
+        'created' => 'date'
+    )
+);
+```
+Formatter untuk mengubah data `DATE`, `DATETIME`, atau `TIMESTAMP` MySQL menjadi object date ( `objDate` ) yang memiliki method `format` untuk memformat date dengan cara PHP.
+```PHP
+class Object extends MY_Controller
+{
+    function __construct(){
+        $this->load->library('ObjectFormatter', '', 'formatter');
+
+        $object = new stdClass;
+        $object->created = '2016-10-26 13:11:12';
+
+        // sekarang format object dengan nilai config sebelumnya
+        $object = $this->formatter->my_post($object);
+        
+        echo $object->created;
+        // 2016-10-26 13:11:12
+        
+        echo $object->created->format('M d, Y H:i');
+        // Oct 26, 2016 13:11
+    }
+}
+```
+
+### delete
+```PHP
+$config['object_formatter'] = array(
+    'user' => array(
+        'password' => 'delete'
+    )
+);
+```
+Formatter untuk menghapus property dari object. Ketika ingin mengirimkan object ke view atau API, mungkin akan lebih baik jika menghapus data-data yang bersifat sensitif seperti password. Dengan formatter ini, property `password` akan dihapus dari object `user`.
+
+### embed
 ```PHP
 $config['object_formatter'] = array(
     'my_video' => array(
@@ -487,8 +559,51 @@ Nilai property `video` yang sebelumnya hanyalah URL ke youtube, sekarang dikonve
 1. vimeo
 1. youtube
 
+### enum
+```PHP
+$config['object_formatter'] = array(
+    'my_post' => array(
+        'status' => 'enum'
+    )
+);
+```
+Adalah formatter yang akan mengubah nilai property menjadi object enum ( `objEnum` ). Dimana [data enum](Library-SiteEnum) diambil dari tabel `site_enum` dengan `group` nama object ditambah nama property. Pada kasus ini, nilai enum diambil dengan `group` `my_post.status`.
 
-## join(options)
+```PHP
+class Object extends MY_Controller
+{
+    function __construct(){
+        $this->load->library('ObjectFormatter', '', 'formatter');
+
+        $object = new stdClass;
+        $object->status = 1;
+        
+        // format object dengan nilai config sebelumnya
+        $object = $this->formatter->my_post($object);
+        
+        echo $object->status;
+        // Draft
+        
+        echo $object->satus->value;
+        // 1
+        
+        echo $object->satus->label;
+        // Draft
+    }
+}
+```
+
+### integer
+```PHP
+$config['object_formatter'] = array(
+    'my_post' => array(
+        'amount' => 'integer'
+    )
+);
+```
+Mengkonversi nilai property menjadi integer. Ini adalah alternative untuk `$object->property = (int)$object->property`.
+
+### join(options)
 ```PHP
 $config['object_formatter'] = array(
     'user' => array(
@@ -505,7 +620,37 @@ $config['object_formatter'] = array(
 );
 ```
 
-## media
+### location
+```PHP
+$config['object_formatter'] = array(
+    'my_post' => array(
+        'position' => 'location'
+    )
+);
+```
+Adalah formatter untuk memecah isi dari property berdasarkan koman dan menjadikannya object yang memiliki property `latitude` dan `longitude`. Formatter ini bisa bejalan hanya jika isi dari property adalah benar-benar hanya dan hanya dua bagian.
+```PHP
+class Object extends MY_Controller
+{
+    function __construct(){
+        $this->load->library('ObjectFormatter', '', 'formatter');
+
+        $object = new stdClass;
+        $object->position = "-6.249782, 106.872234";
+
+        // format object dengan nilai config sebelumnya
+        $object = $this->formatter->my_post($object);
+        
+        echo $object->position->latitude;
+        // -6.249782
+        
+        echo $object->position->longitude;
+        // 106.872234
+    }
+}
+```
+
+### media
 ```PHP
 $config['object_formatter'] = array(
     'my_post' => array(
@@ -546,7 +691,17 @@ class Object extends MY_Controller
 Perlu diketahui bahwa ketika property ini diformat, HOSTNAME secara otomatis ditambahkan. Isi HOSTNAME diambil dari [site params](Library-SiteParams) dengan nama `media_host` atau jika tidak didefinisikan, maka diambil dari config `base_url` ( `config_item('base_url')` ).
 System akan meresize gambar jika gambar yang diminta tidak ditemukan.
 
-## string
+### media-list
+```PHP
+$config['object_formatter'] = array(
+    'my_post' => array(
+        'images' => 'media-list'
+    )
+);
+```
+Sama seperti formatter `media`. Hanya saja untuk formatter ini, diharapkan isi dari property `images` adalah koleksi media-media yang dipisahkan dengan `,` koma. Isi property ini dipisahkan dengan koma dan masing-masing konten diubah menjadi object media ( `objMedia` ).
+
+### string
 ```PHP
 $config['object_formatter'] = array(
     'my_post' => array(
@@ -556,7 +711,7 @@ $config['object_formatter'] = array(
 ```
 Mengkonversi nilai property menjadi string. Ini adalah alternative untuk `$object->property = (string)$object->property`.
 
-## text
+### text
 ```PHP
 $config['object_formatter'] = array(
     'my_post' => array(
