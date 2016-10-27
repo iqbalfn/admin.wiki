@@ -18,6 +18,7 @@ CI Admin adalah engine berbasis CodeIgniter. Engine ini sudah terintegrasi denga
 1. Library
    1. [ActionEvent](Library-ActionEvent)
    1. [ObjectFormatter](Library-ObjectFormatter)
+      1. [Konfigurasi](Library-ObjectFormatter-Config)
    1. [ObjectMeta](Library-ObjectMeta)
    1. [SiteEnum](Library-SiteEnum)
    1. [SiteForm](Library-SiteForm)
