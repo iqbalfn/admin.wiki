@@ -24,7 +24,7 @@ Ini adalah type formatter lengkap yang dikenali sampai saat ini.
 1. [media-list](#media-list)
 1. [member](#membermember_table)
 1. [parent](#parenttable)
-1. partial
+1. [partial](#partialtable)
 1. [string](#string)
 1. [text](#text)
 
@@ -392,6 +392,10 @@ $config['object_formatter'] = array(
 Sama seperti formatter `media`. Hanya saja untuk formatter ini, diharapkan isi dari property `images` adalah koleksi media-media yang dipisahkan dengan `,` koma. Isi property ini dipisahkan dengan koma dan masing-masing konten diubah menjadi object media ( `objMedia` ).
 
 ## @member[member_table]
+```
+PARAMETER
+    table String Nama table penghubung antar user dengan grup nya.
+```
 ```PHP
 $config['object_formatter'] = array(
     'community' => array(
@@ -537,6 +541,78 @@ class Object extends MY_Controller
 }
 ```
 Lihat contoh di atas, nilai property `user` yang sebelumnya adalah `1` ( yang adalah id user ), begitu diformat menjadi object yang berisi data yang diambil dari table `user`.
+
+## @partial[table]
+```
+PARAMETER
+    table String Tabel dimana data lebih lengkap tentang suatu property disimpan.
+```
+```PHP
+$config['object_formatter'] = array(
+    'user' => array(
+        'social' => '@partial[user_social]'
+    )
+);
+```
+
+Formatter yang bertugas mencari data lebih lengkap tentang object yang sedang aktif dengan key nama object itu sendiri. Contohnya, kita sudah punya tabel `user`, kita bisa saja menambahkan property social seperti `facebook`, `twitter`, dll pada tabel ini. Tapi mengingat property-property ini jarang digunakan, alangkah baiknya mereka disimpan di tabel lain. Kita bisa menyimpannya di tabel `user_social`. Dan dengan formatter seperti di atas, formatter akan mencari data lebih lengkap tentang user sosial di tabel `user_social` dengan key `user`.
+
+Ini adalah tabel yang saya punya sekarang:
+```
+mysql> DESC `user`;
++----------+--------------+------+-----+-------------------+----------------+
+| Field    | Type         | Null | Key | Default           | Extra          |
++----------+--------------+------+-----+-------------------+----------------+
+| id       | bigint(20)   | NO   | PRI | NULL              | auto_increment |
+| name     | varchar(25)  | NO   | UNI | NULL              |                |
+| created  | timestamp    | NO   |     | CURRENT_TIMESTAMP |                |
++----------+--------------+------+-----+-------------------+----------------+
+
+mysql> DESC `user_social`;
++----------+--------------+------+-----+---------+----------------+
+| Field    | Type         | Null | Key | Default | Extra          |
++----------+--------------+------+-----+---------+----------------+
+| id       | int(11)      | NO   | PRI | NULL    | auto_increment |
+| facebook | varchar(100) | YES  |     | NULL    |                |
+| twitter  | varchar(100) | YES  |     | NULL    |                |
+| user     | int(11)      | YES  |     | NULL    |                |
++----------+--------------+------+-----+---------+----------------+
+```
+
+Dengan config di atas, formatter akan mencari data property `social` di tabel `user_social` dimana kolom `user` adalah `id` dari object yang sedang aktif.
+
+```PHP
+class Object extends MY_Controller
+{
+    function __construct(){
+        $this->load->library('ObjectFormatter', '', 'formatter');
+
+        $this->load->library('ObjectFormatter', '', 'formatter');
+        $user = $this->formatter->user($this->user, false, true);
+        deb($user);
+    }
+}
+```
+
+Fungsi di atas akan menghasilkan:
+```
+stdClass Object
+(
+    [id] => 1
+    [name] => root
+    ...
+    [social] => stdClass Object
+        (
+            [id] => 1
+            [facebook] => http://facebook.com/
+            [twitter] => http://twitter.com/
+            [user] => 1
+        )
+
+)
+```
+
+Lihat sekarang object user memiliki property `social` yang mana datanya diambil dari tabel `user_social`.
 
 ## string
 ```PHP
