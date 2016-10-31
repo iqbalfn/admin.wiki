@@ -22,7 +22,7 @@ Ini adalah type formatter lengkap yang dikenali sampai saat ini.
 1. [location](#location)
 1. [media](#media)
 1. [media-list](#media-list)
-1. member
+1. [member](#membermember_table)
 1. [parent](#parenttable)
 1. partial
 1. [string](#string)
@@ -390,6 +390,121 @@ $config['object_formatter'] = array(
 );
 ```
 Sama seperti formatter `media`. Hanya saja untuk formatter ini, diharapkan isi dari property `images` adalah koleksi media-media yang dipisahkan dengan `,` koma. Isi property ini dipisahkan dengan koma dan masing-masing konten diubah menjadi object media ( `objMedia` ).
+
+## @member[member_table]
+```PHP
+$config['object_formatter'] = array(
+    'community' => array(
+        'status' => '@member[community_member]'
+    )
+);
+```
+
+Formatter yang bertugas melihat koneksi user yang sedang login dengan tabel yang lain. Sebagai contoh, tabel `community` berisi daftar komunitas, dan tabel `community_member` berisi daftar orang-orang yang ada didalam komunitas tersebut. Formatter ini mencari koneksi user yang sedang login pada suatu kumpulan komunitas.
+
+Contoh di bawah adalah daftar tabel yang kita miliki:
+
+```
+mysql> DESC `community`;
++-------+-------------+------+-----+---------+----------------+
+| Field | Type        | Null | Key | Default | Extra          |
++-------+-------------+------+-----+---------+----------------+
+| id    | int(11)     | NO   | PRI | NULL    | auto_increment |
+| name  | varchar(50) | YES  |     | NULL    |                |
++-------+-------------+------+-----+---------+----------------+
+
+mysql> DESC `community_member`;
++-----------+---------+------+-----+---------+----------------+
+| Field     | Type    | Null | Key | Default | Extra          |
++-----------+---------+------+-----+---------+----------------+
+| id        | int(11) | NO   | PRI | NULL    | auto_increment |
+| user      | int(11) | YES  |     | NULL    |                |
+| community | int(11) | YES  |     | NULL    |                |
++-----------+---------+------+-----+---------+----------------+
+```
+
+Pada masing-masing tabel, kita memiliki data seperti di bawah:
+
+```
+mysql> SELECT * FROM `community`;
++----+-------+
+| id | name  |
++----+-------+
+|  1 | Lorem |
+|  2 | Ipsum |
+|  3 | Sit   |
+|  4 | Dolor |
++----+-------+
+
+SELECT * FROM `community_member`;
++----+------+-----------+
+| id | user | community |
++----+------+-----------+
+|  1 |    1 |         1 |
+|  2 |    2 |         3 |
+|  3 |    1 |         4 |
+|  1 |    2 |         4 |
+|  2 |    1 |         3 |
++----+------+-----------+
+```
+
+Dengan data di atas, terlihat 4 komunitas, sementara user login yang memiliki id `1` tergabung dengan komunitas id 1, 3, dan 4. Formatter ini bertugas mengisi property `status` pada object community jika di format dengan config di atas.
+
+```PHP
+class Object extends MY_Controller
+{
+    function __construct(){
+        $this->load->library('ObjectFormatter', '', 'formatter');
+        $this->load->model('Community_model', 'Community');
+
+        $comms = $this->Community->getBy('id', [1,2,3], true);
+        $comms = $this->formatter->community($comms, false, true);
+
+        deb($comms);
+    }
+}
+```
+
+Dengan script di atas, fungsi `deb` akan menghasilkan data yang kurang lebih seperti di bawah:
+```
+Array
+(
+    [0] => stdClass Object
+        (
+            [id] => 3
+            [name] => Sit
+            [status] => stdClass Object
+                (
+                    [id] => 2
+                    [user] => 1
+                    [community] => 3
+                )
+
+        )
+
+    [1] => stdClass Object
+        (
+            [id] => 2
+            [name] => Ipsum
+        )
+
+    [2] => stdClass Object
+        (
+            [id] => 1
+            [name] => Lorem
+            [status] => stdClass Object
+                (
+                    [id] => 1
+                    [user] => 1
+                    [community] => 1
+                )
+
+        )
+
+)
+```
+
+Lihat bahwa sekarang property `status ` berisi baris dari tabel `community_member`.
 
 ## @parent[table]
 ```
