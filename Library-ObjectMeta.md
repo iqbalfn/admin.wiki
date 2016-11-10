@@ -151,6 +151,8 @@ Pada contoh di atas, controller `Page` dengan method `single` hanya mengambil da
 
 Ada dua type schema yang akan kita implementasikan pada object page, pertama adalah schema [BreadcrumbList](http://schema.org/BreadcrumbList) agar google mengetahui dimana posisi halaman ini di website. Contoh di bawah adalah gambar hasil pencarian dengan target halaman memiliki schema `BreadcrumbList`.
 
-Perhatikan bahwa breadcrumb untuk halaman `Tentang Kami` adalah `name > Page` dan bukan `name > Page > Tentang Kami`.
+![Search Result With BreadcrumbList](images/Library-ObjectMeta-Figure-1.png)
+
+Perlu diketahui bahwa breadcrumblist untuk halaman `Tentang Kami` adalah `[SITENAME] > Page`, halaman yang sedang tayang tidak termasuk ke dalam breadcrumblist. Jangan masukkan object yang sedang tayang kedalam breadcrumblist. Contoh penggunakan breadcrumblist yang salah adalah `[SITENAME] > Page > Tentang Kami` untuk halaman `Tentang Kami`.
 
 Schema kedua yang akan kita tambahkan adalah schema sesuai property `seo_schema` object halaman yang bersangkutan. Untuk saat ini, google tidak menampilkan schema ini pada hasil pencarian mereka.
