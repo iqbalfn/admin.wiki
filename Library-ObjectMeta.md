@@ -155,4 +155,100 @@ Ada dua type schema yang akan kita implementasikan pada object page, pertama ada
 
 Perlu diketahui bahwa breadcrumblist untuk halaman `Tentang Kami` adalah `[SITENAME] > Page`, halaman yang sedang tayang tidak termasuk ke dalam breadcrumblist. Jangan masukkan object yang sedang tayang kedalam breadcrumblist. Contoh penggunakan breadcrumblist yang salah adalah `[SITENAME] > Page > Tentang Kami` untuk halaman `Tentang Kami`.
 
-Schema kedua yang akan kita tambahkan adalah schema sesuai property `seo_schema` object halaman yang bersangkutan. Untuk saat ini, google tidak menampilkan schema ini pada hasil pencarian mereka.
+Schema kedua yang akan kita tambahkan adalah schema sesuai property `seo_schema` object halaman yang bersangkutan. Untuk saat ini, google tidak menampilkan schema ini pada hasil pencarian mereka. Tapi kita tetap perlu membuatkannya.
+
+Jadi kedua schema ini akan dibuat di private method `_schemaPage` pada class `Page`. Method ini hanya perlu mengbalikan array yang akan di proses dan dikonversi menjadi script `application/ld+json` oleh ObjectMeta dengan fungsi [json_encode](http://php.net/json_encode). Dengan begitu, struktur method `_schemaPage` kita pada class `Page` menjadi:
+
+```php
+<?php
+
+if(!defined('BASEPATH'))
+    die;
+
+class Page extends MY_Controller
+{
+    function __construct(){
+        parent::__construct();
+        
+    }
+    
+    private function _schemaPage($page){
+        $schemas = array();
+        
+        $meta_title = $page->seo_title->clean();
+        if(!$meta_title)
+            $meta_title = $page->title->clean();
+        
+        $meta_description = $page->seo_description->clean();
+        if(!$meta_description)
+            $meta_description = $page->content->chars(160);
+        
+        // Schema Sesuai Property seo_scema object page
+        if($page->seo_schema->value){
+            $data = array(
+                '@context'      => 'http://schema.org',
+                '@type'         => $page->seo_schema,
+                'name'          => $meta_title,
+                'description'   => $meta_description,
+                'url'           => base_url($page->page),
+                'dateCreated'   => $page->created->format('c')
+            );
+            
+            $schemas[] = $data;
+        }
+        
+        // Schema BreadcrumbList `SITE NAME > Page`.
+        $breadcs = array(
+            '@context'  => 'http://schema.org',
+            '@type'     => 'BreadcrumbList',
+            'itemListElement' => array(
+                array(
+                    '@type' => 'ListItem',
+                    'position' => 1,
+                    'item' => array(
+                        '@id' => base_url(),
+                        'name' => $this->setting->item('site_name')
+                    )
+                ),
+                array(
+                    '@type' => 'ListItem',
+                    'position' => 2,
+                    'item' => array(
+                        '@id' => base_url('/#page'),
+                        'name' => 'Page'
+                    )
+                )
+            )
+        );
+        
+        $schemas[] = $breadcs;
+        
+        return $schemas;
+    }
+    
+    public function single($slug=null){
+        if(!$slug)
+            return $this->show_404();
+        
+        $this->load->model('Page_model', 'Page');
+        $page = $this->Page->getBy('slug', $slug);
+        if(!$page)
+            return $this->show_404();
+        
+        $params = array();
+        
+        $this->load->library('ObjectFormatter', '', 'formatter');
+        
+        $page = $this->formatter->page($page, false, false);
+
+        // Tambahkan schema ke object page agar di proses ObjectMeta
+        // di view
+        $page->schema = $this->_schemaPage($page);
+        $params['page'] = $page;
+
+        $this->respond('page/single', $params);
+    }
+}
+```
+
+`...`
