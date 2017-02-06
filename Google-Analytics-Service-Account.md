@@ -12,7 +12,7 @@ Begitu access account dalam format `json` sudah didownload, simpan file tersebut
    1. Pada popup yang muncul, isikan `Project name` dengan nama project, dan klik `Create`. Tunggu beberapa saat sampai proses pembuatan project selesai. Begitu selesai, Anda akan dialihkan ke halaman single project baru yang kita buat.
 1. Klik `Credentials` di navigasi kiri.
 1. Pada tab `Credentials` yang muncul, pilih `Create credentials`, dan pilih `Service account key` pada dropup yang muncul.
-1. Pada dropdown `Service account`, pilih `App Engine default service account`, dan pada `Key type` pilih `JSON`. Klik `Create`.
+1. Pada dropdown `Service account`, pilih `Compute Engine default service account`, dan pada `Key type` pilih `JSON`. Klik `Create`.
 1. File access account pun otomatis terdownload. Simpan file tersebut untuk nanti dimasukan ke folder `protected` di root folder project.
 1. Kembali ke halaman depan project di halaman google developer console. Di menu navigasi, klik `Credentials`
 1. Disebelah kanan `Service account keys`, klik `Manage service accounts`
